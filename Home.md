@@ -1,22 +1,5 @@
-------
- Maven 2 NBM Plugin 
- ------
- Milos Kleint
- <mkleint@codehaus.org>
- ------
- Sep 30, 2008  Jun 15, 2007
-
-
 #HOW TO: Migrate from older version of the plugin
 
-
-  {{{Upgrading_to_3.9} Upgrading to 3.9}}
-
-  {{{Upgrading_to_3.8} Upgrading to 3.8}}
-
-  {{{Upgrading_from_2.6_version_to_3.0} Upgrading from 2.6 to 3.0}}
-
-  {{{Upgrading_from_2.4_version_to_2.5} Upgrading from 2.4 to 2.5}}
 
 ##Upgrading to 3.9
 
@@ -33,12 +16,11 @@ The values from descriptor are still applied, warnings are printed. In future re
 NBM packaging lifecycle. The result should be easier to setup builds and better support for building
 NetBeans platform based applications.
 
-* The lifecycle mappings have changed. There is no more <<<nbm:jar>>> goal and
-it was replaced by <<<nbm:manifest>>> which is executed at different phase, namely <<<process-classes>>>, right after
-the module's classes are compiled.
+* The lifecycle mappings have changed. There is no more `nbm:jar` goal and
+it was replaced by `nbm:manifest` which is executed at different phase, namely `process-classes`, right after the module's classes are compiled.
 
  **Important**: In order to have maven-jar-plugin to pick up the generated manifest, you need to add the following
-configuration snippet to your projects with <<<nbm>>> packaging.
+configuration snippet to your projects with `nbm` packaging.
 
 +-----+
     <plugin>
@@ -58,26 +40,25 @@ Only transitive dependencies that descend from non-NetBeans module direct depend
 included, eg. if you depend on module that includes Apache's commons-httpclient, the library will not
 be included (unless defined in your project directly). Possible trouble makers are transitive depedencies that are
 defined both in a depending module and a regular jar dependency. Based on Maven dependency tree resolution,
-the binary could end up on the <<Class-Path>> or not. The resolution to the problem is to define
-The troubled dependency directly and either define the scope as <<<provided>>> if you don't want it included in **Class-Path**,
-or keep the default <<<compile>>> scope if you want.
+the binary could end up on the **Class-Path** or not. The resolution to the problem is to define
+The troubled dependency directly and either define the scope as `provided` if you don't want it included in **Class-Path**,
+or keep the default `compile` scope if you want.
 
 * NBM file is always generated for any NetBeans module project. You can skip the NBM file
 generation by setting the parameter to nbm:nbm goal, but please be aware that having NBM files in local and
 remote repositories is crucial for the new tools that create a NetBeans Platform based application
 binaries.
 
-* In previous versions the ultimate final binary for the platform based application, was a directory with the cluster(s) of modules. Now a new packaging is defined <<<nbm-application>>> that
+* In previous versions the ultimate final binary for the platform based application, was a directory with the cluster(s) of modules. Now a new packaging is defined `nbm-application` that
 allows for creating a final application zip file, webstartable jnlp files, and an update site.
 All are constructed solely from the repository content (assuming all relevant modules have NBM files in repositories)
-and the primary project for the binaries is the <<<nbm-application>>> packaging project, unlike in previous versions
+and the primary project for the binaries is the `nbm-application` packaging project, unlike in previous versions
 where the root pom was the primary project and required all included modules to be built as part of the reactor
 in the same build.
 
-* The <<<nbm:manifest>>> goal besides generating the manifest, will also check if the runtime dependencies
+* The `nbm:manifest` goal besides generating the manifest, will also check if the runtime dependencies
 match the actual classes being used in the project and it's libraries on **Class-Path**. That's analogous to
-the {{{http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html}<<<dependency:analyze>>>}}
-goal but takes the NetBeans module system constraints into account (non-transitivity of module dependencies,
+the [`dependency:analyze`](http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html) goal but takes the NetBeans module system constraints into account (non-transitivity of module dependencies,
 public vs. private packages constraint etc)
 
 * The previous versions didn't define the <<<OpenIDE-Module-Public-Packages>>> entry in the manifest file.
@@ -121,4 +102,3 @@ Use the {{{http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.
     * The **2.5** plugin can also pick up and declare more module libraries. That's something to watch out for! That happens again only when you declared the jars as direct dependencies.
 You could end up with a single jar being added to multiple modules and get runtime classpath issues and of course your download size 
 will get higher than necessary. Again the {{{http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html}<<<dependency:analyze>>>}} goal shall help. If you know the jar is required but is provided by a module you depend on, use the <<<provided>>> scope to prevent inclusion.
-
