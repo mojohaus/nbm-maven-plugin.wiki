@@ -3,11 +3,11 @@
 
 ##Upgrading to 3.9
 
-In 3.9, the <code>populate-repository</code> goal is moved to separate plugin.
+In 3.9, the <code>populate-repository</code> goal is moved to separate [nb-repository-plugin](https://github.com/mojohaus/nb-repository-plugin/).
 
 ##Upgrading to 3.8
 
- In 3.8 the <code>descriptor</code> parameter is deprecated and is replaced by equivalent plugin parameters. 
+ In 3.8 the `descriptor` parameter is deprecated and is replaced by equivalent plugin parameters. 
 The values from descriptor are still applied, warnings are printed. In future releases the parameter will be removed.
 
 ##Upgrading from 2.6 version to 3.0
