@@ -22,7 +22,7 @@ it was replaced by `nbm:manifest` which is executed at different phase, namely `
  **Important**: In order to have maven-jar-plugin to pick up the generated manifest, you need to add the following
 configuration snippet to your projects with `nbm` packaging.
 
-+-----+
+```
     <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
@@ -31,9 +31,9 @@ configuration snippet to your projects with `nbm` packaging.
             <useDefaultManifestFile>true</useDefaultManifestFile>
         </configuration>
     </plugin>
-+-----+
+```
 
-* The project's dependencies that shall end up on **Class-Path** of the module and
+* The project's dependencies that shall end up on `Class-Path` of the module and
 now processed transitively. In earlier versions, you had to either explicitly list
 all such items in the pom as direct dependencies, or list them in the module descriptor.
 Only transitive dependencies that descend from non-NetBeans module direct dependencies are
@@ -41,11 +41,11 @@ included, eg. if you depend on module that includes Apache's commons-httpclient,
 be included (unless defined in your project directly). Possible trouble makers are transitive depedencies that are
 defined both in a depending module and a regular jar dependency. Based on Maven dependency tree resolution,
 the binary could end up on the **Class-Path** or not. The resolution to the problem is to define
-The troubled dependency directly and either define the scope as `provided` if you don't want it included in **Class-Path**,
+The troubled dependency directly and either define the scope as `provided` if you don't want it included in `Class-Path`,
 or keep the default `compile` scope if you want.
 
 * NBM file is always generated for any NetBeans module project. You can skip the NBM file
-generation by setting the parameter to nbm:nbm goal, but please be aware that having NBM files in local and
+generation by setting the parameter to `nbm:nbm` goal, but please be aware that having NBM files in local and
 remote repositories is crucial for the new tools that create a NetBeans Platform based application
 binaries.
 
@@ -61,27 +61,27 @@ match the actual classes being used in the project and it's libraries on **Class
 the [`dependency:analyze`](http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html) goal but takes the NetBeans module system constraints into account (non-transitivity of module dependencies,
 public vs. private packages constraint etc)
 
-* The previous versions didn't define the <<<OpenIDE-Module-Public-Packages>>> entry in the manifest file.
+* The previous versions didn't define the `OpenIDE-Module-Public-Packages` entry in the manifest file.
 The result was a deprecated state that made all classes publicly accessible from other modules
-and printed a warning to the application's log file. In **3.0**, we introduced a new optional parameter <<<publicPackages>>>
+and printed a warning to the application's log file. In **3.0**, we introduced a new optional parameter `publicPackages`
 that lists all public packages in the module. If not defined, no package is exported as public. See
-{{{http://jira.codehaus.org/browse/MNBMODULE-32}issue MNBMODULE-32}} for details. If you have previously
-placed the <<OpenIDE-Module-Public-Packages>> entry in the manifest file manually, it will not be overridden by the new parameter.
+[issue MNBMODULE-32](http://jira.codehaus.org/browse/MNBMODULE-32) for details. If you have previously
+placed the `OpenIDE-Module-Public-Packages` entry in the manifest file manually, it will not be overridden by the new parameter.
 
 =======================================================================
 
 ##Upgrading from 2.4 version to 2.5
 
  There are  significant changes in how NetBeans module system dependencies are mapped to maven's own 
-dependencies model. The **2.4** and older version all module system deps had to be explicitly defined in the module descriptor at <<<src/main/nbm/module.xml>>>.
+dependencies model. The **2.4** and older version all module system deps had to be explicitly defined in the module descriptor at `src/main/nbm/module.xml`.
 That is no longer a requirement in **2.5** for most cases. The plugin will try to decide based on the declaration
 in maven POM file. 
  
  These are the rules:
 
-* for NetBeans module dependencies (jars that have the NetBeans specific entries in META-INF/MANIFEST.MF)
+* for NetBeans module dependencies (jars that have the NetBeans specific entries in `META-INF/MANIFEST.MF`)
 
-  * It's defined in existing (though optional) <<<module.xml>>> file in <<<dependencies>>> section.
+  * It's defined in existing (though optional) `module.xml` file in `dependencies` section.
 
   * It's a direct dependency (non-transitive) and is a NetBeans module.
 
@@ -89,16 +89,16 @@ in maven POM file.
 
 * for module libraries (jars that are packed together with the module and appear on it's classpath directly, not by a dependency relationship.)
 
-  * It's defined in existing (though optional) <<<module.xml>>> file in <<<libraries>>> section
+  * It's defined in existing (though optional) `module.xml` file in `libraries` section
 
-  * It's a direct dependency (non-transitive) and is not of <<<provided>>> scope.
+  * It's a direct dependency (non-transitive) and is not of `provided` scope.
 
  So if you have used **2.4** and older before, you need to check your dependencies when upgrading to **2.5**.
 
     * The **2.5** plugin can pick up and declare more module dependencies than the previous version. Module dependencies are safe. 
-You either declared them in your <<<module.xml>>> file. Some additional ones can appear if you have them as direct dependencies in your pom.
-Use the {{{http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html}<<<dependency:analyze>>>}} goal to check for used/unused direct dependencies.
+You either declared them in your `module.xml` file. Some additional ones can appear if you have them as direct dependencies in your pom.
+Use the [`dependency:analyze`](http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html) goal to check for used/unused direct dependencies.
 
     * The **2.5** plugin can also pick up and declare more module libraries. That's something to watch out for! That happens again only when you declared the jars as direct dependencies.
 You could end up with a single jar being added to multiple modules and get runtime classpath issues and of course your download size 
-will get higher than necessary. Again the {{{http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html}<<<dependency:analyze>>>}} goal shall help. If you know the jar is required but is provided by a module you depend on, use the <<<provided>>> scope to prevent inclusion.
+will get higher than necessary. Again the [`dependency:analyze`](http://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html) goal shall help. If you know the jar is required but is provided by a module you depend on, use the `provided` scope to prevent inclusion.
